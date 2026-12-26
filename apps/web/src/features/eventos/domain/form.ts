@@ -11,6 +11,8 @@ export interface EventForm {
 
 const WHOLE = /^\d{1,7}$/u;
 const PRICE = /^\d{1,7}(?:[.,]\d{1,2})?$/u;
+// Com separador de milhar, como o produto exibe: 12.345,67.
+const GROUPED = /^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/u;
 const MAX_CAPACITY = 1_000_000;
 const MAX_PRICE_CENTS = 100_000_000;
 
@@ -22,7 +24,8 @@ export function parseEventForm(
   const venue = form.local.trim();
   const startsAt = fromLocalInput(form.inicio);
   const capacity = WHOLE.test(form.lotacao.trim()) ? Number(form.lotacao) : 0;
-  const price = form.preco.trim();
+  const typed = form.preco.trim();
+  const price = GROUPED.test(typed) ? typed.replaceAll(".", "") : typed;
   const priceCents = PRICE.test(price)
     ? Math.round(Number(price.replace(",", ".")) * 100)
     : 0;
