@@ -300,3 +300,15 @@ describe("observações da avaliação de F03", () => {
     );
   });
 });
+
+describe("observação da avaliação de F06", () => {
+  it("republicar um cancelado diz por que foi recusado", async () => {
+    const id = await createEvent(organizer);
+    await organizer.post(`/organizador/eventos/${id}/cancelar`);
+    const response = await organizer.post(
+      `/organizador/eventos/${id}/publicar`
+    );
+    expect(response.status).toBe(422);
+    expect(await response.text()).toContain("não pode ser republicado");
+  });
+});
