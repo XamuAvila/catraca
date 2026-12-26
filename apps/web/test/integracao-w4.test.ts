@@ -1,0 +1,159 @@
+// Onde as features da wave paralela se encontram: cancelamento x API, check-in e painel.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.ts";
+import {
+  browser,
+  card,
+  createEvent,
+  eventForm,
+  newParticipant,
+  ORG_A,
+  startTestApp,
+  until,
+} from "./helpers.ts";
+
+const KEY = "chave-de-teste";
+
+let ctx: Awaited<ReturnType<typeof startTestApp>>;
+let app: ReturnType<typeof createApp>;
+let organizer: ReturnType<typeof browser>;
+beforeAll(async () => {
+  ctx = await startTestApp();
+  app = createApp({
+    sql: ctx.sql,
+    gatewayDelayScale: 0.05,
+    partnerApiKey: KEY,
+  });
+  organizer = browser(app);
+  await organizer.login(ORG_A);
+});
+afterAll(async () => {
+  await ctx.stop();
+});
+
+const api = (path: string, body?: object) =>
+  app.request(`/api/partner${path}`, {
+    method: body ? "POST" : "GET",
+    body: body ? JSON.stringify(body) : undefined,
+    headers: { "x-api-key": KEY },
+  });
+const buy = async (eventId: string, suffix: string) => {
+  const response = await api(`/events/${eventId}/purchases`, {
+    buyerEmail: "t@example.com",
+    cardNumber: card(suffix),
+  });
+  return (await response.json()) as { ticketId: string; code: string };
+};
+const ticketStatus = async (id: string) =>
+  ((await (await api(`/tickets/${id}`)).json()) as { status: string }).status;
+/** Painel da página de gestão como { rótulo: valor }. */
+const panel = async (eventId: string) => {
+  const html = await (
+    await organizer.get(`/organizador/eventos/${eventId}`)
+  ).text();
+  const pairs = [
+    ...html.matchAll(/<dt>(?<label>[^<]+)<\/dt><dd>(?<value>[^<]+)<\/dd>/gu),
+  ];
+  return {
+    html,
+    numbers: Object.fromEntries(
+      pairs.map((m) => [m.groups?.label, m.groups?.value])
+    ),
+  };
+};
+
+describe("cancelamento visto pela API, pelo check-in e pelo painel", () => {
+  it("evento some da API, ingressos viram refunded/cancelled e o painel zera", async () => {
+    const id = await createEvent(organizer, { lotacao: "5", preco: "50,00" });
+    const slow = await buy(id, "0003");
+    const fast = await buy(id, "0001");
+    await until(
+      async () => (await ticketStatus(fast.ticketId)) === "confirmed"
+    );
+    expect((await panel(id)).numbers.Receita).toBe("R$ 50,00");
+
+    expect(
+      (await organizer.post(`/organizador/eventos/${id}/cancelar`)).status
+    ).toBe(303);
+
+    const listed = (await (await api("/events")).json()) as { id: string }[];
+    expect(listed.map((event) => event.id)).not.toContain(id);
+    const refused = await api(`/events/${id}/purchases`, {
+      buyerEmail: "t@example.com",
+      cardNumber: card("0001"),
+    });
+    expect(refused.status).toBe(404);
+    expect(await refused.json()).toEqual({ error: "event_not_available" });
+    expect(await ticketStatus(fast.ticketId)).toBe("refunded");
+    expect(await ticketStatus(slow.ticketId)).toBe("cancelled");
+    await new Promise((resolve) => setTimeout(resolve, 2300));
+    expect(await ticketStatus(slow.ticketId)).toBe("cancelled");
+
+    const { html, numbers } = await panel(id);
+    expect(numbers).toEqual({
+      Confirmados: "0",
+      Pendentes: "0",
+      "Check-ins": "0",
+      "Vagas disponíveis": "0",
+      Receita: "R$ 0,00",
+      Estornados: "1",
+    });
+    expect(html).toContain("Evento cancelado");
+    expect(html).not.toContain('name="codigo"');
+    expect(html).not.toContain('name="nome"');
+    const posted = await organizer.post(`/organizador/eventos/${id}/checkin`, {
+      codigo: fast.code,
+    });
+    expect(posted.headers.get("location")).toContain("checkin=cancelled");
+    expect(
+      (await organizer.post(`/organizador/eventos/${id}`, eventForm())).status
+    ).toBe(422);
+  });
+
+  it("compra pela vitrine e pela API contam no mesmo painel", async () => {
+    const id = await createEvent(organizer, { lotacao: "3", preco: "20,00" });
+    const { session } = await newParticipant(app);
+    await session.post(`/eventos/${id}/comprar`, { cartao: card("0001") });
+    const partner = await buy(id, "0001");
+    await until(
+      async () => (await ticketStatus(partner.ticketId)) === "confirmed"
+    );
+    await until(async () => (await panel(id)).numbers.Pendentes === "0");
+    const { numbers } = await panel(id);
+    expect(numbers.Confirmados).toBe("2");
+    expect(numbers.Receita).toBe("R$ 40,00");
+    expect(numbers["Vagas disponíveis"]).toBe("1");
+  });
+});
+
+describe("byte nulo na entrada não vira erro 500", () => {
+  it("no endereço responde 404", async () => {
+    for (const response of [
+      await organizer.get("/organizador/eventos/%00"),
+      await organizer.post("/organizador/eventos/evt_%00/publicar"),
+      await organizer.post("/organizador/eventos/%00/cancelar"),
+      await organizer.post("/organizador/eventos/%00/checkin", { codigo: "A" }),
+    ]) {
+      expect(response.status).toBe(404);
+    }
+  });
+
+  it("em campo de formulário é descartado", async () => {
+    const signup = await browser(app).post("/cadastro", {
+      nome: "Nu\u0000lo",
+      email: "nu\u0000lo@example.com",
+      senha: "segredo-123",
+    });
+    expect(signup.status).toBe(303);
+    const created = await organizer.post(
+      "/organizador/eventos",
+      eventForm({ nome: "Sho\u0000w" })
+    );
+    expect(created.status).toBe(303);
+    const login = await browser(app).login({
+      email: "a\u0000@b.co",
+      senha: "x",
+    });
+    expect(login.status).toBe(401);
+  });
+});
