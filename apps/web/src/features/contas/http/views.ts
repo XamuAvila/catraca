@@ -1,13 +1,19 @@
 import { html } from "hono/html";
+import type { Viewer } from "../../../shared/html/layout.ts";
 import { page } from "../../../shared/html/layout.ts";
 
 const errorLine = (error?: string) =>
   error ? html`<p class="erro" role="alert">${error}</p>` : "";
 
-export const signupPage = (error?: string, name = "", email = "") =>
+export const signupPage = (
+  viewer: Viewer | null,
+  error?: string,
+  name = "",
+  email = ""
+) =>
   page(
     "Criar conta",
-    null,
+    viewer,
     html`${errorLine(error)}
       <form method="post" action="/cadastro">
         <label>Nome <input name="nome" value="${name}" required /></label>
@@ -17,10 +23,10 @@ export const signupPage = (error?: string, name = "", email = "") =>
       </form>`
   );
 
-export const loginPage = (error?: string, email = "") =>
+export const loginPage = (viewer: Viewer | null, error?: string, email = "") =>
   page(
     "Entrar",
-    null,
+    viewer,
     html`${errorLine(error)}
       <form method="post" action="/entrar">
         <label>E-mail <input name="email" type="email" value="${email}" required /></label>

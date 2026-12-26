@@ -58,13 +58,17 @@ export async function registerParticipant(
   return user ? { user } : { error: "E-mail já cadastrado." };
 }
 
+// Comparado quando o e-mail não existe, para o tempo de resposta não revelar quem tem conta.
+const NOBODY = `${"0".repeat(32)}:${"0".repeat(128)}`;
+
 export async function authenticate(
   sql: Db,
   email: string,
   password: string
 ): Promise<User | null> {
   const found = await findCredentials(sql, email.trim().toLowerCase());
-  if (!(found && (await verifyPassword(password, found.passwordHash)))) {
+  const matches = await verifyPassword(password, found?.passwordHash ?? NOBODY);
+  if (!(found && matches)) {
     return null;
   }
   return {
