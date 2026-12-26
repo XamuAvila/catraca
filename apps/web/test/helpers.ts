@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import postgres from "postgres";
 import { createApp } from "../src/app.ts";
+import { startSettlement } from "../src/features/compras/index.ts";
 import { seedUsers } from "../src/features/contas/index.ts";
 import { createDb } from "../src/shared/db/client.ts";
 import { migrate } from "../src/shared/db/migrate.ts";
@@ -47,6 +48,9 @@ export function browser(app: App) {
   };
 }
 
+/** Atrasos do gateway nos testes: rápido ~0,1-0,2 s, lento ~1,6-2 s. */
+const GATEWAY_DELAY_SCALE = 0.05;
+
 /** App completo sobre um banco novo, migrado e com a seed. */
 export async function startTestApp() {
   const adminUrl = process.env.TEST_DATABASE_URL;
@@ -61,11 +65,13 @@ export async function startTestApp() {
   const sql = createDb(url.href);
   await migrate(sql);
   await seedUsers(sql);
-  const app = createApp({ sql });
+  const app = createApp({ sql, gatewayDelayScale: GATEWAY_DELAY_SCALE });
+  const stopSettlement = startSettlement(sql, 25);
   return {
     app,
     sql,
     stop: async () => {
+      await stopSettlement();
       await sql.end();
       await admin.unsafe(`drop database ${name} with (force)`);
       await admin.end();
@@ -106,4 +112,28 @@ export async function createEvent(
     await organizer.post(`/organizador/eventos/${id}/publicar`);
   }
   return id;
+}
+
+/** Participante novo, criado pelo cadastro. */
+export async function newParticipant(app: App, name = "Dora") {
+  const session = browser(app);
+  const email = `${randomBytes(5).toString("hex")}@example.com`;
+  await session.post("/cadastro", { nome: name, email, senha: "segredo-123" });
+  return { session, email };
+}
+
+export const card = (suffix: string) => `400000000000${suffix}`;
+
+/** Espera a condição do banco (a liquidação do gateway é assíncrona). */
+export async function until(
+  condition: () => Promise<boolean>,
+  timeoutMs = 5000
+) {
+  const deadline = Date.now() + timeoutMs;
+  while (!(await condition())) {
+    if (Date.now() > deadline) {
+      throw new Error("condição não satisfeita no prazo");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
 }
