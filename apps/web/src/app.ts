@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
+import { cancelPanel, cancelRoutes } from "./features/cancelamento/index.ts";
 import {
   checkinPanel,
   checkinRoutes,
@@ -48,7 +49,7 @@ export function createApp({
     eventRoutes(sql, {
       occupiedSeats,
       purchaseSlot: slot,
-      panels: [checkinPanel(sql)],
+      panels: [checkinPanel(sql), cancelPanel],
     })
   );
   web.route(
@@ -57,6 +58,7 @@ export function createApp({
   );
 
   web.route("/", checkinRoutes(sql));
+  web.route("/", cancelRoutes(sql));
 
   app.route("/", web);
   return app;

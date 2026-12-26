@@ -71,3 +71,7 @@ export async function updateFields(
 export async function markPublished(sql: Queryable, id: string) {
   await sql`update events set published_at = coalesce(published_at, now()) where id = ${id}`;
 }
+
+export async function markCancelled(sql: Queryable, id: string) {
+  await sql`update events set cancelled_at = now() where id = ${id}`;
+}
