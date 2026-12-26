@@ -37,11 +37,17 @@ afterAll(async () => {
   await ctx.stop();
 });
 
-const api = (path: string, init: RequestInit = {}, key: string | null = KEY) =>
-  app.request(`/api/partner${path}`, {
-    ...init,
-    headers: { ...(key === null ? {} : { "x-api-key": key }), ...init.headers },
-  });
+const api = (
+  path: string,
+  init: RequestInit = {},
+  key: string | null = KEY
+) => {
+  const headers = new Headers(init.headers);
+  if (key !== null) {
+    headers.set("x-api-key", key);
+  }
+  return app.request(`/api/partner${path}`, { ...init, headers });
+};
 const post = (eventId: string, body: string) =>
   api(`/events/${eventId}/purchases`, {
     method: "POST",
@@ -89,7 +95,11 @@ describe("F04-C01: chave de parceiro", () => {
 
   it("sem chave configurada, nada é liberado", async () => {
     const closed = createApp({ sql: ctx.sql });
-    for (const headers of [{}, { "x-api-key": "" }, { "x-api-key": KEY }]) {
+    for (const headers of [
+      {},
+      { "x-api-key": "" },
+      { "x-api-key": KEY },
+    ] as Record<string, string>[]) {
       const response = await closed.request("/api/partner/events", { headers });
       expect(response.status).toBe(401);
     }
