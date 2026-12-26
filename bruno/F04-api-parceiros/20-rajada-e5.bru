@@ -39,7 +39,7 @@ tests {
     expect(event.availableSeats).to.equal(0);
   });
   test("os 5 ingressos são confirmados", async function () {
-    await bru.sleep(1000);
+    await bru.sleep(1500);
     const accepted = JSON.parse(bru.getVar("f04_aceitos"));
     expect(accepted).to.have.lengthOf(5);
     for (const id of accepted) {

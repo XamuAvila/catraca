@@ -33,7 +33,7 @@ const app = spawn(process.execPath, [join(root, "apps/web/src/main.ts")], {
   env: {
     ...process.env,
     NODE_ENV: "test",
-    GATEWAY_DELAY_SCALE: "0.1",
+    GATEWAY_DELAY_SCALE: "0.2",
     DATABASE_URL: databaseUrl.href,
     PORT: String(port),
   },

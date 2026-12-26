@@ -15,8 +15,8 @@ headers {
 
 script:pre-request {
   req.setMaxRedirects(0);
-  // T6 (rápido) confirma em até 0,45 s com os atrasos de teste.
-  await bru.sleep(1000);
+  // T6 (rápido) confirma em até 0,9 s com os atrasos de teste.
+  await bru.sleep(1500);
 }
 
 tests {
