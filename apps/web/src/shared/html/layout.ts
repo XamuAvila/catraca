@@ -18,7 +18,11 @@ const nav = (viewer: Viewer | null): Html => {
     <form method="post" action="/sair" style="display:inline"><button>Sair</button></form>`;
 };
 
-export function page(title: string, viewer: Viewer | null, body: Html): Html {
+export function page(
+  title: string,
+  viewer: Viewer | null,
+  body: Html | string
+): Html {
   return html`<!doctype html>
     <html lang="pt-BR">
       <head>
