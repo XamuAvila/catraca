@@ -1,6 +1,4 @@
-// Sem caracteres de controle: o Postgres não aceita o nulo em texto.
-const EMAIL = /^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]+$/u;
-const MAX_EMAIL = 200;
+import { isEmail } from "../../../shared/email.ts";
 
 /** Lê o corpo da compra do parceiro. Os dígitos do cartão quem confere é a compra. */
 export function parsePurchaseBody(text: string) {
@@ -14,8 +12,7 @@ export function parsePurchaseBody(text: string) {
   if (
     typeof buyerEmail !== "string" ||
     typeof cardNumber !== "string" ||
-    buyerEmail.length > MAX_EMAIL ||
-    !EMAIL.test(buyerEmail)
+    !isEmail(buyerEmail)
   ) {
     return null;
   }

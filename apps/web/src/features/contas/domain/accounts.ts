@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Db } from "../../../shared/db/types.ts";
+import { isEmail } from "../../../shared/email.ts";
 import { randomString } from "../../../shared/random.ts";
 import {
   deleteSession,
@@ -12,7 +13,6 @@ import { hashPassword, verifyPassword } from "./password.ts";
 
 export type { User } from "../data/users.ts";
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
@@ -43,7 +43,7 @@ export async function registerParticipant(
   if (!name || name.length > 100) {
     return { error: "Informe seu nome (até 100 caracteres)." };
   }
-  if (!EMAIL.test(email) || email.length > 200) {
+  if (!isEmail(email)) {
     return { error: "Informe um e-mail válido." };
   }
   if (input.password.length < 8 || input.password.length > 200) {
