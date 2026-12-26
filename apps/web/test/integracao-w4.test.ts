@@ -229,3 +229,49 @@ describe("correções da avaliação de F04", () => {
     }
   });
 });
+
+describe("correções de defeitos apontados fora dos contratos", () => {
+  it("painel aberto durante o cancelamento não mistura antes e depois", async () => {
+    for (let round = 0; round < 20; round += 1) {
+      const id = await createEvent(organizer, { lotacao: "1" });
+      const ticket = await buy(id, "0001");
+      await until(
+        async () => (await ticketStatus(ticket.ticketId)) === "confirmed"
+      );
+      const reads = Array.from({ length: 12 }, async (_, i) => {
+        await new Promise((resolve) => setTimeout(resolve, i));
+        const { numbers } = await panel(id);
+        return `${numbers["Vagas disponíveis"]}/${numbers.Estornados}`;
+      });
+      await organizer.post(`/organizador/eventos/${id}/cancelar`);
+      // Antes: 0 vagas e 0 estornados. Depois: 0 vagas e 1 estornado.
+      for (const read of await Promise.all(reads)) {
+        expect(["0/0", "0/1"]).toContain(read);
+      }
+    }
+  });
+
+  it("preço aceita o formato que o produto exibe (12.345,67)", async () => {
+    const id = await createEvent(organizer, { preco: "12.345,67" });
+    const [event] =
+      await ctx.sql`select price_cents as cents from events where id = ${id}`;
+    expect(event?.cents).toBe(1_234_567);
+  });
+
+  it("entrar de novo encerra a sessão anterior e as telas de conta mostram quem está logado", async () => {
+    const person = browser(app);
+    await person.login({
+      email: "participante@catraca.test",
+      senha: "senha-participante1",
+    });
+    const first = person.cookie();
+    await person.login(ORG_A);
+    const old = await app.request("/meus-ingressos", {
+      headers: { cookie: first },
+    });
+    expect(old.status).toBe(303);
+    for (const path of ["/entrar", "/cadastro"]) {
+      expect(await (await person.get(path)).text()).toContain("Organizador A");
+    }
+  });
+});
