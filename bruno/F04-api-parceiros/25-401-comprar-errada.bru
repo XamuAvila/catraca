@@ -1,0 +1,25 @@
+meta {
+  name: passo 16 - comprar, chave errada
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{baseUrl}}/api/partner/events/{{f04_e1}}/purchases
+  body: json
+}
+
+headers {
+  X-Api-Key: chave-errada
+}
+
+body:json {
+  { "buyerEmail": "t@example.com", "cardNumber": "4000000000000001" }
+}
+
+tests {
+  test("401 unauthorized", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body).to.deep.equal({ error: "unauthorized" });
+  });
+}

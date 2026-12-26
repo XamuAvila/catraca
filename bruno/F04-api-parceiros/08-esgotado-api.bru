@@ -1,0 +1,28 @@
+meta {
+  name: passo 7 - API esgotada
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/partner/events/{{f04_e1}}/purchases
+  body: json
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+body:json {
+  {
+    "buyerEmail": "t2@example.com",
+    "cardNumber": "4000000000000001"
+  }
+}
+
+tests {
+  test("409 sold_out", function () {
+    expect(res.status).to.equal(409);
+    expect(res.body).to.deep.equal({ error: "sold_out" });
+  });
+}

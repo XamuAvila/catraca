@@ -1,0 +1,39 @@
+meta {
+  name: setup - criar E1
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/organizador/eventos
+  body: formUrlEncoded
+}
+
+headers {
+  Origin: {{baseUrl}}
+}
+
+body:form-urlencoded {
+  nome: Evento f04_e1
+  inicio: {{f04_inicio}}
+  local: Porão do Zé
+  lotacao: 2
+  preco: 100,00
+}
+
+script:pre-request {
+  req.setMaxRedirects(0);
+  const inOneMonth = new Date(Date.now() + 30 * 86400000);
+  bru.setVar("f04_inicio", inOneMonth.toISOString().slice(0, 16));
+}
+
+script:post-response {
+  bru.setVar("f04_e1", String(res.headers.location).split("/").pop());
+}
+
+tests {
+  test("evento criado como rascunho", function () {
+    expect(res.status).to.equal(303);
+    expect(bru.getVar("f04_e1")).to.match(/^evt_/);
+  });
+}

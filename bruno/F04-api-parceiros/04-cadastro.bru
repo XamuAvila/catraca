@@ -1,0 +1,31 @@
+meta {
+  name: passo 5 - participante se cadastra
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/cadastro
+  body: formUrlEncoded
+}
+
+headers {
+  Origin: {{baseUrl}}
+}
+
+body:form-urlencoded {
+  nome: Dora
+  email: {{f04_email}}
+  senha: segredo-123
+}
+
+script:pre-request {
+  req.setMaxRedirects(0);
+  bru.setVar("f04_email", `dora.${Date.now()}@example.com`);
+}
+
+tests {
+  test("participante entra logado", function () {
+    expect(res.status).to.equal(303);
+  });
+}

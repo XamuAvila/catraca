@@ -1,0 +1,33 @@
+meta {
+  name: passo 8 - compra T3
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/partner/events/{{f04_e1}}/purchases
+  body: json
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+body:json {
+  {
+    "buyerEmail": "t2@example.com",
+    "cardNumber": "4000000000000001"
+  }
+}
+
+script:post-response {
+  bru.setVar("f04_t3", res.body.ticketId);
+}
+
+tests {
+  test("202 pendente", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body).to.have.all.keys("ticketId", "code", "status");
+    expect(res.body.status).to.equal("pending");
+  });
+}

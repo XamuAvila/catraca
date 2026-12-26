@@ -1,0 +1,25 @@
+meta {
+  name: passo 6 - listagem sem vaga
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/partner/events
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+
+tests {
+  test("E1 com availableSeats 0", function () {
+    expect(res.status).to.equal(200);
+    const event = res.body.find((item) => item.id === bru.getVar("f04_e1"));
+    expect(event).to.have.all.keys("id", "name", "startsAt", "priceCents", "availableSeats");
+    expect(event.startsAt).to.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-03:00$/);
+    expect(event.priceCents).to.equal(10000);
+    expect(event.availableSeats).to.equal(0);
+  });
+}

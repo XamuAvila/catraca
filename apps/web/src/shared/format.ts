@@ -6,6 +6,10 @@ const LOCAL_INPUT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/u;
 const wallClock = (date: Date) =>
   new Date(date.getTime() - OFFSET_MS).toISOString();
 
+/** ISO 8601 com o offset do fuso do produto, sem milissegundos. */
+export const toOffsetIso = (date: Date) =>
+  `${wallClock(date).slice(0, 19)}${OFFSET}`;
+
 /** Valor de `<input type="datetime-local">`. */
 export const toLocalInput = (date: Date) => wallClock(date).slice(0, 16);
 
