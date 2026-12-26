@@ -137,3 +137,18 @@ export async function until(
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 }
+
+/**
+ * Atraso usado para segurar respostas: num app criado com esta escala o gateway só responde
+ * em horas, então o teste não depende de ser rápido. `releaseGateway` faz responder na hora.
+ */
+export const HELD = 10_000;
+
+export async function releaseGateway(
+  sql: ReturnType<typeof createDb>,
+  eventId: string
+) {
+  await sql`
+    update tickets set gateway_reply_at = now()
+    where event_id = ${eventId} and gateway_reply_at > now()`;
+}

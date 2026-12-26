@@ -6,8 +6,10 @@ import {
   card,
   createEvent,
   eventForm,
+  HELD,
   newParticipant,
   ORG_A,
+  releaseGateway,
   startTestApp,
   until,
 } from "./helpers.ts";
@@ -31,17 +33,18 @@ afterAll(async () => {
   await ctx.stop();
 });
 
-const api = (path: string, body?: object) =>
-  app.request(`/api/partner${path}`, {
+const api = (path: string, body?: object, on = app) =>
+  on.request(`/api/partner${path}`, {
     method: body ? "POST" : "GET",
     body: body ? JSON.stringify(body) : undefined,
     headers: { "x-api-key": KEY },
   });
-const buy = async (eventId: string, suffix: string) => {
-  const response = await api(`/events/${eventId}/purchases`, {
-    buyerEmail: "t@example.com",
-    cardNumber: card(suffix),
-  });
+const buy = async (eventId: string, suffix: string, on = app) => {
+  const response = await api(
+    `/events/${eventId}/purchases`,
+    { buyerEmail: "t@example.com", cardNumber: card(suffix) },
+    on
+  );
   return (await response.json()) as { ticketId: string; code: string };
 };
 const ticketStatus = async (id: string) =>
@@ -65,7 +68,12 @@ const panel = async (eventId: string) => {
 describe("cancelamento visto pela API, pelo check-in e pelo painel", () => {
   it("evento some da API, ingressos viram refunded/cancelled e o painel zera", async () => {
     const id = await createEvent(organizer, { lotacao: "5", preco: "50,00" });
-    const slow = await buy(id, "0003");
+    const held = createApp({
+      sql: ctx.sql,
+      gatewayDelayScale: HELD,
+      partnerApiKey: KEY,
+    });
+    const slow = await buy(id, "0003", held);
     const fast = await buy(id, "0001");
     await until(
       async () => (await ticketStatus(fast.ticketId)) === "confirmed"
@@ -86,7 +94,9 @@ describe("cancelamento visto pela API, pelo check-in e pelo painel", () => {
     expect(await refused.json()).toEqual({ error: "event_not_available" });
     expect(await ticketStatus(fast.ticketId)).toBe("refunded");
     expect(await ticketStatus(slow.ticketId)).toBe("cancelled");
-    await new Promise((resolve) => setTimeout(resolve, 2300));
+    // A resposta do gateway chega depois do cancelamento e não muda nada.
+    await releaseGateway(ctx.sql, id);
+    await new Promise((resolve) => setTimeout(resolve, 200));
     expect(await ticketStatus(slow.ticketId)).toBe("cancelled");
 
     const { html, numbers } = await panel(id);

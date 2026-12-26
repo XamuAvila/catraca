@@ -1,13 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.ts";
 import { buyTicket } from "../src/features/compras/index.ts";
 import {
   browser,
   card,
   createEvent,
   eventForm,
+  HELD,
   newParticipant,
   ORG_A,
   ORG_B,
+  releaseGateway,
   startTestApp,
   until,
 } from "./helpers.ts";
@@ -149,11 +152,13 @@ describe("F06-C02 (R02, R05, R11): cancelado sai de venda", () => {
 describe("F06-C03 (R11): estorno, cancelamento e resposta atrasada", () => {
   it("confirmado vira estornado, pendente vira cancelado e assim ficam", async () => {
     const id = await createEvent(organizer, { lotacao: "5" });
-    const { session } = await newParticipant(ctx.app);
+    const held = createApp({ sql: ctx.sql, gatewayDelayScale: HELD });
+    const { session } = await newParticipant(held);
     const buy = (suffix: string) =>
       session.post(`/eventos/${id}/comprar`, { cartao: card(suffix) });
     await buy("0002");
     await buy("0001");
+    await releaseGateway(ctx.sql, id);
     await until(async () => {
       const now = await statuses(id);
       return now.includes("confirmed") && now.includes("declined");
@@ -176,6 +181,7 @@ describe("F06-C03 (R11): estorno, cancelamento e resposta atrasada", () => {
     expect(mine).toContain("cancelado");
     expect(mine).not.toContain("pendente");
 
+    await releaseGateway(ctx.sql, id);
     await gatewayReplied(id);
     expect(await statuses(id)).toEqual(expected);
   });

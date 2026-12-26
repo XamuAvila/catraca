@@ -1,12 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.ts";
 import { buyTicket, simulateGateway } from "../src/features/compras/index.ts";
 import {
   browser,
   card,
   createEvent,
   eventForm,
+  HELD,
   newParticipant,
   ORG_A,
+  releaseGateway,
   startTestApp,
   until,
 } from "./helpers.ts";
@@ -93,7 +96,8 @@ describe("F03-C01, C03 e C04 (R05, R06, R07, R09)", () => {
       nome: "Lotação Um",
       lotacao: "1",
     });
-    const first = await newParticipant(ctx.app);
+    const held = createApp({ sql: ctx.sql, gatewayDelayScale: HELD });
+    const first = await newParticipant(held);
     const second = await newParticipant(ctx.app);
     const bought = await first.session.post(`/eventos/${id}/comprar`, {
       cartao: card("0003"),
@@ -117,6 +121,7 @@ describe("F03-C01, C03 e C04 (R05, R06, R07, R09)", () => {
     expect(refused.status).toBe(409);
     expect(await refused.text()).toContain("Ingressos esgotados");
     expect(await tickets(id)).toHaveLength(1);
+    await releaseGateway(ctx.sql, id);
     await settled(id);
   });
 
