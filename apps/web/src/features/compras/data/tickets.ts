@@ -48,10 +48,15 @@ export async function occupiedSeats(
 
 export async function settleDueTickets(sql: Queryable) {
   // Só mexe em pendente: resposta que chega depois do cancelamento não muda nada (R11).
+  // Ingresso travado por outra transação fica para a próxima volta: sem essa espera não há
+  // deadlock com o cancelamento, que atualiza os mesmos ingressos em outra ordem.
   await sql`
     update tickets
     set status = case when gateway_approved then 'confirmed' else 'declined' end
-    where status = 'pending' and gateway_reply_at <= now()`;
+    where id in (
+      select id from tickets
+      where status = 'pending' and gateway_reply_at <= now()
+      for update skip locked)`;
 }
 
 export async function findTicket(sql: Queryable, id: string) {
