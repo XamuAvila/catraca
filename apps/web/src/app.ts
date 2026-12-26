@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
+import { cancelPanel, cancelRoutes } from "./features/cancelamento/index.ts";
 import {
   occupiedSeats,
   purchaseRoutes,
@@ -29,12 +30,18 @@ export function createApp({ sql, gatewayDelayScale = 1 }: AppOptions) {
   const slot = purchaseSlot(sql);
   web.route(
     "/",
-    eventRoutes(sql, { occupiedSeats, purchaseSlot: slot, panels: [] })
+    eventRoutes(sql, {
+      occupiedSeats,
+      purchaseSlot: slot,
+      panels: [cancelPanel],
+    })
   );
   web.route(
     "/",
     purchaseRoutes(sql, gatewayDelayScale, storefrontRenderer(sql, slot))
   );
+
+  web.route("/", cancelRoutes(sql));
 
   app.route("/", web);
   return app;
