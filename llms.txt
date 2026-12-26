@@ -1,0 +1,12 @@
+# Catraca
+
+> Venda de ingressos para eventos pequenos (MVP): vitrine, área do organizador e API de parceiros.
+
+## Documentos
+
+- [README](README.md): como rodar, endereços, credenciais e decisões
+- [AGENTS.md](AGENTS.md): porta de entrada dos agentes
+- [PRD](agent_docs/prd.md): features, dependências, waves e critérios
+- [Artefatos por feature](agent_docs/features): spec, plano, contrato e relatórios
+- [Estado](agent_docs/estado.json)
+- [ADRs](docs/adrs)
