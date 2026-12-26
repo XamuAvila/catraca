@@ -41,6 +41,10 @@ export function createApp({
 
   const web = new Hono<AppEnv>();
   web.use(csrf(), sessionMiddleware(sql));
+  // Byte nulo no endereço não existe em id nenhum (e derrubaria a consulta).
+  web.use(async (c, next) =>
+    c.req.path.includes("\0") ? c.notFound() : await next()
+  );
   web.route("/", accountRoutes(sql));
 
   const slot = purchaseSlot(sql);
