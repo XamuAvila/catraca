@@ -1,0 +1,46 @@
+{
+  "features": [
+    {
+      "id": "F01",
+      "nome": "Contas e acesso",
+      "wave": 1,
+      "status": "pendente",
+      "relatorio": null
+    },
+    {
+      "id": "F02",
+      "nome": "Eventos e vitrine",
+      "wave": 2,
+      "status": "pendente",
+      "relatorio": null
+    },
+    {
+      "id": "F03",
+      "nome": "Compra, gateway e meus ingressos",
+      "wave": 3,
+      "status": "pendente",
+      "relatorio": null
+    },
+    {
+      "id": "F04",
+      "nome": "API de parceiros",
+      "wave": 4,
+      "status": "pendente",
+      "relatorio": null
+    },
+    {
+      "id": "F05",
+      "nome": "Check-in e painel",
+      "wave": 4,
+      "status": "pendente",
+      "relatorio": null
+    },
+    {
+      "id": "F06",
+      "nome": "Cancelamento",
+      "wave": 4,
+      "status": "pendente",
+      "relatorio": null
+    }
+  ]
+}

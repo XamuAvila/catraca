@@ -1,0 +1,13 @@
+meta {
+  name: saude
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/saude
+}
+
+assert {
+  res.status: eq 200
+}
