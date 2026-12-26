@@ -180,6 +180,26 @@ describe("F06-C03 (R11): estorno, cancelamento e resposta atrasada", () => {
     expect(await statuses(id)).toEqual(expected);
   });
 
+  // Liquidação e cancelamento atualizam os mesmos ingressos: se os dois esperarem um pelo
+  // outro em ordens diferentes, o Postgres aborta um deles e o cancelamento pode falhar.
+  it("liquidação não fica esperando ingresso travado por outra transação", async () => {
+    const id = await createEvent(organizer, { lotacao: "5" });
+    await purchase(id, "0001", 1);
+    await purchase(id, "0001", 1);
+    // Mesmo vencimento para os dois: é uma única leva de respostas do gateway.
+    await ctx.sql`
+      update tickets set gateway_reply_at = now() + interval '300 milliseconds'
+      where event_id = ${id}`;
+    await ctx.sql.begin(async (tx) => {
+      await tx`select 1 from tickets where event_id = ${id} limit 1 for update`;
+      // O outro ingresso é liquidado mesmo com este ainda travado.
+      await confirmed(id);
+    });
+    await until(
+      async () => (await statuses(id)).join() === "confirmed,confirmed"
+    );
+  });
+
   it.each([1, 2, 3, 4, 5])(
     "rodada %i: compras e liquidação concorrentes não deixam ingresso vivo",
     async (round) => {
