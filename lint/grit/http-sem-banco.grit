@@ -3,6 +3,6 @@ language js
 // A camada http não acessa o banco: passa por domain.
 JsModuleSource() as $source where {
   $filename <: r".*/features/[a-z-]+/http/.*",
-  $source <: r".*(?:/data/|shared/db).*",
+  $source <: r".*(?:/data/|shared/db/(?:client|migrate)).*",
   register_diagnostic(span=$source, message="arquitetura: a camada http não acessa o banco; use domain/.", severity="error")
 }

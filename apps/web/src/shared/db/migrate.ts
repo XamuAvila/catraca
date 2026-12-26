@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Db } from "./client.ts";
+import type { Db } from "./types.ts";
 
 const dir = join(import.meta.dirname, "migrations");
 

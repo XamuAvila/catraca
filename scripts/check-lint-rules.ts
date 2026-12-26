@@ -15,6 +15,7 @@ const cases: [file: string, source: string, expected: string | null][] = [
   ["src/features/a/index.ts", "../b/data/x.ts", BORDER],
   ["src/app.ts", "./features/b/http/x.ts", BORDER],
   ["src/features/a/http/r.ts", "../../b/index.ts", null],
+  ["src/features/a/http/r.ts", "../../../shared/db/types.ts", null],
   ["src/features/a/http/r.ts", "../domain/x.ts", null],
   ["src/features/a/domain/x.ts", "../data/q.ts", null],
 ];
