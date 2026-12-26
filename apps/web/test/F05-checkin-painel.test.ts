@@ -139,6 +139,7 @@ describe("F05-C01 (R10): check-in", () => {
     const foreign = await sell(other, "0001");
     expect(await checkIn(id, "ZZZZZZZZ")).toBe(INVALID);
     expect(await checkIn(id, "")).toBe(INVALID);
+    expect(await checkIn(id, "\u0000")).toBe(INVALID);
     expect(await checkIn(id, foreign)).toBe(INVALID);
     expect((await ticket(foreign))?.checkedInAt).toBeNull();
   });
