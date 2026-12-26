@@ -157,3 +157,75 @@ describe("byte nulo na entrada não vira erro 500", () => {
     expect(login.status).toBe(401);
   });
 });
+
+describe("correções da avaliação de F04", () => {
+  const raw = (body: string, key: string | null) =>
+    app.request("/api/partner/events/evt_x/purchases", {
+      method: "POST",
+      body,
+      headers: key ? { "x-api-key": key } : {},
+    });
+
+  it("corpo grande: sem chave é 401; com chave é 422 invalid_request", async () => {
+    const big = JSON.stringify({
+      buyerEmail: "a@b.co",
+      cardNumber: card("0001"),
+      pad: "x".repeat(20_000),
+    });
+    const anonymous = await raw(big, null);
+    expect(anonymous.status).toBe(401);
+    expect(await anonymous.json()).toEqual({ error: "unauthorized" });
+    const known = await raw(big, KEY);
+    expect(known.status).toBe(422);
+    expect(await known.json()).toEqual({ error: "invalid_request" });
+  });
+
+  it.each([
+    "a@b..com",
+    "a@.b.com",
+    ".a@b.com",
+    "a.@b.com",
+    "a@b.com.",
+    "a,b@c.com",
+    "<a>@c.com",
+    "a@-b.com",
+    "a@b",
+  ])("e-mail %s é recusado", async (buyerEmail) => {
+    const response = await raw(
+      JSON.stringify({ buyerEmail, cardNumber: card("0001") }),
+      KEY
+    );
+    expect(response.status).toBe(422);
+  });
+
+  it.each([
+    "ana@example.com",
+    "ana.souza+show@mail.example.com.br",
+    "joão@café.com",
+    `${"a".repeat(64)}@${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(50)}.com`,
+  ])("e-mail %s é aceito", async (buyerEmail) => {
+    const response = await raw(
+      JSON.stringify({ buyerEmail, cardNumber: card("0001") }),
+      KEY
+    );
+    expect(response.status).toBe(404);
+  });
+
+  it("evento que está sendo cancelado nunca aparece com vaga livre", async () => {
+    for (let round = 0; round < 20; round += 1) {
+      const id = await createEvent(organizer, { lotacao: "1" });
+      await buy(id, "0001");
+      // Listagens espalhadas em volta do commit do cancelamento.
+      const reads = Array.from({ length: 30 }, async (_, i) => {
+        await new Promise((resolve) => setTimeout(resolve, i));
+        const events = (await (await api("/events")).json()) as {
+          id: string;
+          availableSeats: number;
+        }[];
+        return events.find((event) => event.id === id)?.availableSeats ?? 0;
+      });
+      await organizer.post(`/organizador/eventos/${id}/cancelar`);
+      expect(new Set(await Promise.all(reads))).toEqual(new Set([0]));
+    }
+  });
+});
