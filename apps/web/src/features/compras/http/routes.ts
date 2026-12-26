@@ -4,7 +4,7 @@ import { readForm } from "../../../shared/html/form.ts";
 import type { Viewer } from "../../../shared/html/layout.ts";
 import type { AppEnv } from "../../contas/index.ts";
 import { requireRole, signedIn } from "../../contas/index.ts";
-import type { Event, PurchaseSlot } from "../../eventos/index.ts";
+import type { PurchaseSlot } from "../../eventos/index.ts";
 import { myTickets } from "../domain/my-tickets.ts";
 import { buyTicket } from "../domain/purchase.ts";
 import { seatsLeft } from "../domain/seats.ts";
@@ -16,10 +16,8 @@ const REFUSAL = {
   sold_out: [409, "Ingressos esgotados"],
 } as const;
 
-export const purchaseSlot =
-  (sql: Db): PurchaseSlot =>
-  async (event: Event, viewer: Viewer | null) =>
-    purchaseArea(event.id, await seatsLeft(sql, event), viewer);
+export const purchaseSlot: PurchaseSlot = async (sql, event, viewer) =>
+  purchaseArea(event.id, await seatsLeft(sql, event), viewer);
 
 export function purchaseRoutes(
   sql: Db,

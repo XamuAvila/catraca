@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { Db } from "../../../shared/db/types.ts";
 import { buyTicket, findTicket } from "../../compras/index.ts";
 import { partnerCatalog } from "../domain/catalog.ts";
@@ -32,6 +33,14 @@ export function partnerRoutes(
     }
     await next();
   });
+
+  // Depois da chave: sem ela o corpo nem é olhado; grande demais é corpo inválido.
+  routes.use(
+    bodyLimit({
+      maxSize: 16 * 1024,
+      onError: (c) => c.json({ error: "invalid_request" }, 422),
+    })
+  );
 
   routes.get("/events", async (c) => c.json(await partnerCatalog(sql)));
 

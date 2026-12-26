@@ -31,7 +31,7 @@ export function createApp({
   partnerApiKey = "",
 }: AppOptions) {
   const app = new Hono();
-  app.use(secureHeaders(), bodyLimit({ maxSize: 16 * 1024 }));
+  app.use(secureHeaders());
   app.get("/saude", (c) => c.text("ok"));
   // Antes do app web: a API autentica por chave, sem sessão nem CSRF.
   app.route(
@@ -40,25 +40,28 @@ export function createApp({
   );
 
   const web = new Hono<AppEnv>();
-  web.use(csrf(), sessionMiddleware(sql));
+  web.use(bodyLimit({ maxSize: 16 * 1024 }), csrf(), sessionMiddleware(sql));
   // Byte nulo no endereço não existe em id nenhum (e derrubaria a consulta).
   web.use(async (c, next) =>
     c.req.path.includes("\0") ? c.notFound() : await next()
   );
   web.route("/", accountRoutes(sql));
 
-  const slot = purchaseSlot(sql);
   web.route(
     "/",
     eventRoutes(sql, {
       occupiedSeats,
-      purchaseSlot: slot,
+      purchaseSlot,
       panels: [checkinPanel(sql), cancelPanel],
     })
   );
   web.route(
     "/",
-    purchaseRoutes(sql, gatewayDelayScale, storefrontRenderer(sql, slot))
+    purchaseRoutes(
+      sql,
+      gatewayDelayScale,
+      storefrontRenderer(sql, purchaseSlot)
+    )
   );
 
   web.route("/", checkinRoutes(sql));

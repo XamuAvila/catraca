@@ -66,7 +66,7 @@ export const lockEvent = (tx: Queryable, id: string) =>
 export const organizerEvents = (sql: Db, organizerId: string) =>
   listByOrganizer(sql, organizerId);
 
-export const eventsOnSale = (sql: Db) => listPublished(sql);
+export const eventsOnSale = (sql: Queryable) => listPublished(sql);
 
 export function updateEvent(
   sql: Db,

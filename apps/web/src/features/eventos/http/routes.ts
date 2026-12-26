@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import type { Db } from "../../../shared/db/types.ts";
+import type { Db, Queryable } from "../../../shared/db/types.ts";
 import { readForm } from "../../../shared/html/form.ts";
 import type { Html, Viewer } from "../../../shared/html/layout.ts";
 import type { AppEnv } from "../../contas/index.ts";
@@ -23,8 +23,9 @@ export type Panel = (
   event: Event,
   query: (name: string) => string | undefined
 ) => Promise<Html>;
-/** Área de compra de um evento na vitrine. */
+/** Área de compra de um evento na vitrine; lê pela mesma fotografia da página. */
 export type PurchaseSlot = (
+  sql: Queryable,
   event: Event,
   viewer: Viewer | null
 ) => Promise<Html | string>;
@@ -40,13 +41,18 @@ const readEventForm = (c: Context): Promise<EventForm> =>
 
 export function storefrontRenderer(sql: Db, purchaseSlot: PurchaseSlot) {
   return async (viewer: Viewer | null, error?: string) => {
-    const events = await eventsOnSale(sql);
-    const cards = await Promise.all(
-      events.map(async (event) =>
-        views.eventCard(event, await purchaseSlot(event, viewer))
-      )
+    const cards = await sql.begin(
+      "isolation level repeatable read read only",
+      async (tx) => {
+        const events = await eventsOnSale(tx);
+        return Promise.all(
+          events.map(async (event) =>
+            views.eventCard(event, await purchaseSlot(tx, event, viewer))
+          )
+        );
+      }
     );
-    return views.storefront(viewer, cards, error);
+    return views.storefront(viewer, [...cards], error);
   };
 }
 
