@@ -1,9 +1,15 @@
 export {
   type Event,
   eventsOnSale,
+  findEvent,
   findOwnedEvent,
   isOnSale,
   lockEvent,
   type SeatGuard,
 } from "./domain/events.ts";
-export { eventRoutes, type Panel, type PurchaseSlot } from "./http/routes.ts";
+export {
+  eventRoutes,
+  type Panel,
+  type PurchaseSlot,
+  storefrontRenderer,
+} from "./http/routes.ts";

@@ -57,6 +57,8 @@ export async function findOwnedEvent(
   return event?.organizerId === organizerId ? event : undefined;
 }
 
+export const findEvent = (sql: Queryable, id: string) => findById(sql, id);
+
 /** Trava a linha do evento: compra, edição e cancelamento passam um de cada vez. */
 export const lockEvent = (tx: Queryable, id: string) =>
   findById(tx, id, "update");
