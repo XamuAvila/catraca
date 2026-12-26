@@ -1,3 +1,4 @@
+export { markCancelled } from "./data/events.ts";
 export {
   type Event,
   eventsOnSale,
