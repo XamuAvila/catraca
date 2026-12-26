@@ -2,14 +2,20 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
+import type { AppEnv } from "./features/contas/index.ts";
+import { accountRoutes, sessionMiddleware } from "./features/contas/index.ts";
+import type { Db } from "./shared/db/types.ts";
+import { page } from "./shared/html/layout.ts";
 
-export function createApp() {
+export function createApp({ sql }: { sql: Db }) {
   const app = new Hono();
   app.use(secureHeaders(), bodyLimit({ maxSize: 16 * 1024 }));
   app.get("/saude", (c) => c.text("ok"));
 
-  const web = new Hono();
-  web.use(csrf());
+  const web = new Hono<AppEnv>();
+  web.use(csrf(), sessionMiddleware(sql));
+  web.route("/", accountRoutes(sql));
+  web.get("/", (c) => c.html(page("Vitrine", c.var.user, "")));
   app.route("/", web);
   return app;
 }
