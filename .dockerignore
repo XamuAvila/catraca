@@ -1,0 +1,5 @@
+**
+!package.json
+!package-lock.json
+!apps/web/package.json
+!apps/web/src
