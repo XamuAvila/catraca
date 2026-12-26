@@ -72,3 +72,38 @@ export async function startTestApp() {
     },
   };
 }
+
+/** Valor de `<input type="datetime-local">` daqui a `days` dias. */
+export const inDays = (days: number) =>
+  new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 16);
+
+export const eventForm = (overrides: Record<string, string> = {}) => ({
+  nome: "Jazz no Porão",
+  inicio: inDays(30),
+  local: "Porão do Zé",
+  lotacao: "2",
+  preco: "100,00",
+  ...overrides,
+});
+
+/** Cria um evento pela tela do organizador e devolve o id. */
+export async function createEvent(
+  organizer: ReturnType<typeof browser>,
+  overrides: Record<string, string> = {},
+  { publish = true } = {}
+) {
+  const response = await organizer.post(
+    "/organizador/eventos",
+    eventForm(overrides)
+  );
+  const id = response.headers.get("location")?.split("/").at(-1);
+  if (!id) {
+    throw new Error(
+      `evento não criado: ${response.status} ${await response.text()}`
+    );
+  }
+  if (publish) {
+    await organizer.post(`/organizador/eventos/${id}/publicar`);
+  }
+  return id;
+}
