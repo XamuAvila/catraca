@@ -1,0 +1,17 @@
+meta {
+  name: passo 16 - consultar, chave sem
+  type: http
+  seq: 23
+}
+
+get {
+  url: {{baseUrl}}/api/partner/tickets/{{f04_t3}}
+  body: none
+}
+
+tests {
+  test("401 unauthorized", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body).to.deep.equal({ error: "unauthorized" });
+  });
+}

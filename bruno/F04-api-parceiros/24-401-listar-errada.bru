@@ -1,0 +1,21 @@
+meta {
+  name: passo 16 - listar, chave errada
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/api/partner/events
+  body: none
+}
+
+headers {
+  X-Api-Key: chave-errada
+}
+
+tests {
+  test("401 unauthorized", function () {
+    expect(res.status).to.equal(401);
+    expect(res.body).to.deep.equal({ error: "unauthorized" });
+  });
+}

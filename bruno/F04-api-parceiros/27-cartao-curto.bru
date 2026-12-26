@@ -1,0 +1,28 @@
+meta {
+  name: passo 16 - cartão 123
+  type: http
+  seq: 27
+}
+
+post {
+  url: {{baseUrl}}/api/partner/events/{{f04_e1}}/purchases
+  body: json
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+body:json {
+  {
+    "buyerEmail": "t2@example.com",
+    "cardNumber": "123"
+  }
+}
+
+tests {
+  test("422 invalid_request", function () {
+    expect(res.status).to.equal(422);
+    expect(res.body).to.deep.equal({ error: "invalid_request" });
+  });
+}
