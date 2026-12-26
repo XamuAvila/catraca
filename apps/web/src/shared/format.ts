@@ -9,10 +9,6 @@ const wallClock = (date: Date) =>
 /** Valor de `<input type="datetime-local">`. */
 export const toLocalInput = (date: Date) => wallClock(date).slice(0, 16);
 
-/** ISO 8601 com o deslocamento, como no contrato da API. */
-export const toOffsetIso = (date: Date) =>
-  `${wallClock(date).slice(0, 19)}${OFFSET}`;
-
 /** Lê o valor de um `datetime-local`; datas que não existem devolvem `null`. */
 export function fromLocalInput(value: string): Date | null {
   if (!LOCAL_INPUT.test(value)) {
