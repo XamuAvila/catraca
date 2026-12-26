@@ -3,6 +3,10 @@ import { bodyLimit } from "hono/body-limit";
 import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
 import {
+  checkinPanel,
+  checkinRoutes,
+} from "./features/checkin-painel/index.ts";
+import {
   occupiedSeats,
   purchaseRoutes,
   purchaseSlot,
@@ -41,12 +45,18 @@ export function createApp({
   const slot = purchaseSlot(sql);
   web.route(
     "/",
-    eventRoutes(sql, { occupiedSeats, purchaseSlot: slot, panels: [] })
+    eventRoutes(sql, {
+      occupiedSeats,
+      purchaseSlot: slot,
+      panels: [checkinPanel(sql)],
+    })
   );
   web.route(
     "/",
     purchaseRoutes(sql, gatewayDelayScale, storefrontRenderer(sql, slot))
   );
+
+  web.route("/", checkinRoutes(sql));
 
   app.route("/", web);
   return app;
