@@ -82,7 +82,7 @@ for (const id of features) {
     );
   }
   const contract = read(`agent_docs/features/${dir}/contrato.md`);
-  for (const match of contract.matchAll(/^\| (C?F\d\d-C?\d+)\s*\|[^|]*I\d/gm)) {
+  for (const match of contract.matchAll(/^\| (C?F\d\d-C?\d+)\s*\|[^|]*I\d/gmu)) {
     mapped.add(match[1] as string);
   }
 }
