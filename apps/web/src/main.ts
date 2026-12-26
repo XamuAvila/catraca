@@ -12,5 +12,9 @@ await migrate(sql);
 await seedUsers(sql);
 startSettlement(sql);
 
-const app = createApp({ sql, gatewayDelayScale: config.gatewayDelayScale });
+const app = createApp({
+  sql,
+  gatewayDelayScale: config.gatewayDelayScale,
+  partnerApiKey: config.partnerApiKey,
+});
 serve({ fetch: app.fetch, port: config.port });

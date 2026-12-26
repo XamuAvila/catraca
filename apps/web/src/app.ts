@@ -4,6 +4,10 @@ import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
 import { cancelPanel, cancelRoutes } from "./features/cancelamento/index.ts";
 import {
+  checkinPanel,
+  checkinRoutes,
+} from "./features/checkin-painel/index.ts";
+import {
   occupiedSeats,
   purchaseRoutes,
   purchaseSlot,
@@ -11,17 +15,29 @@ import {
 import type { AppEnv } from "./features/contas/index.ts";
 import { accountRoutes, sessionMiddleware } from "./features/contas/index.ts";
 import { eventRoutes, storefrontRenderer } from "./features/eventos/index.ts";
+import { partnerRoutes } from "./features/parceiros/index.ts";
 import type { Db } from "./shared/db/types.ts";
 
 export interface AppOptions {
   gatewayDelayScale?: number;
+  /** Sem chave, a API de parceiros recusa tudo. */
+  partnerApiKey?: string;
   sql: Db;
 }
 
-export function createApp({ sql, gatewayDelayScale = 1 }: AppOptions) {
+export function createApp({
+  sql,
+  gatewayDelayScale = 1,
+  partnerApiKey = "",
+}: AppOptions) {
   const app = new Hono();
   app.use(secureHeaders(), bodyLimit({ maxSize: 16 * 1024 }));
   app.get("/saude", (c) => c.text("ok"));
+  // Antes do app web: a API autentica por chave, sem sessão nem CSRF.
+  app.route(
+    "/api/partner",
+    partnerRoutes(sql, partnerApiKey, gatewayDelayScale)
+  );
 
   const web = new Hono<AppEnv>();
   web.use(csrf(), sessionMiddleware(sql));
@@ -33,7 +49,7 @@ export function createApp({ sql, gatewayDelayScale = 1 }: AppOptions) {
     eventRoutes(sql, {
       occupiedSeats,
       purchaseSlot: slot,
-      panels: [cancelPanel],
+      panels: [checkinPanel(sql), cancelPanel],
     })
   );
   web.route(
@@ -41,6 +57,7 @@ export function createApp({ sql, gatewayDelayScale = 1 }: AppOptions) {
     purchaseRoutes(sql, gatewayDelayScale, storefrontRenderer(sql, slot))
   );
 
+  web.route("/", checkinRoutes(sql));
   web.route("/", cancelRoutes(sql));
 
   app.route("/", web);

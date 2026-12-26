@@ -1,0 +1,28 @@
+meta {
+  name: passo 5 - compra na vitrine
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/eventos/{{f04_e1}}/comprar
+  body: formUrlEncoded
+}
+
+headers {
+  Origin: {{baseUrl}}
+}
+
+body:form-urlencoded {
+  cartao: 4000000000000001
+}
+
+script:pre-request {
+  req.setMaxRedirects(0);
+}
+
+tests {
+  test("compra aceita na vitrine", function () {
+    expect(res.status).to.equal(303);
+  });
+}
