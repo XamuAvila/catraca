@@ -66,7 +66,7 @@ export function eventRoutes(sql: Db, extensions: EventExtensions) {
   const manage = async (
     c: Context<AppEnv>,
     status: ContentfulStatusCode = 200,
-    failed?: { message: string; values: EventForm }
+    failed?: { message: string; values?: EventForm }
   ) => {
     const viewer = signedIn(c);
     const event = await findOwnedEvent(sql, viewer.id, c.req.param("id") ?? "");
@@ -96,7 +96,7 @@ export function eventRoutes(sql: Db, extensions: EventExtensions) {
     if (change.reason === "not_found") {
       return c.html(views.notFoundPage(signedIn(c)), 404);
     }
-    return manage(c, 422, values && { message: change.message, values });
+    return manage(c, 422, { message: change.message, values });
   };
 
   routes.get("/organizador", organizer, async (c) => {
