@@ -4,43 +4,43 @@
       "id": "F01",
       "nome": "Contas e acesso",
       "wave": 1,
-      "status": "pendente",
-      "relatorio": null
+      "status": "concluida",
+      "relatorio": "agent_docs/features/F01-contas/relatorios/r1.md"
     },
     {
       "id": "F02",
       "nome": "Eventos e vitrine",
       "wave": 2,
-      "status": "pendente",
-      "relatorio": null
+      "status": "concluida",
+      "relatorio": "agent_docs/features/F02-eventos/relatorios/r2.md"
     },
     {
       "id": "F03",
       "nome": "Compra, gateway e meus ingressos",
       "wave": 3,
-      "status": "pendente",
-      "relatorio": null
+      "status": "concluida",
+      "relatorio": "agent_docs/features/F03-compras/relatorios/r1.md"
     },
     {
       "id": "F04",
       "nome": "API de parceiros",
       "wave": 4,
-      "status": "pendente",
-      "relatorio": null
+      "status": "concluida",
+      "relatorio": "agent_docs/features/F04-api-parceiros/relatorios/r2.md"
     },
     {
       "id": "F05",
       "nome": "Check-in e painel",
       "wave": 4,
-      "status": "pendente",
-      "relatorio": null
+      "status": "concluida",
+      "relatorio": "agent_docs/features/F05-checkin-painel/relatorios/r1.md"
     },
     {
       "id": "F06",
       "nome": "Cancelamento",
       "wave": 4,
-      "status": "pendente",
-      "relatorio": null
+      "status": "concluida",
+      "relatorio": "agent_docs/features/F06-cancelamento/relatorios/r1.md"
     }
   ]
 }
