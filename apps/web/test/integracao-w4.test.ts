@@ -275,3 +275,28 @@ describe("correções de defeitos apontados fora dos contratos", () => {
     }
   });
 });
+
+describe("observações da avaliação de F03", () => {
+  it("Meus ingressos lista do mais novo ao mais antigo, pela data da compra", async () => {
+    const slow = await createEvent(organizer, { nome: "Primeiro (lento)" });
+    const fast = await createEvent(organizer, { nome: "Segundo (rápido)" });
+    const { session } = await newParticipant(app);
+    await session.post(`/eventos/${slow}/comprar`, { cartao: card("0003") });
+    await session.post(`/eventos/${fast}/comprar`, { cartao: card("0001") });
+    const mine = await (await session.get("/meus-ingressos")).text();
+    expect(mine.indexOf("Segundo (rápido)")).toBeLessThan(
+      mine.indexOf("Primeiro (lento)")
+    );
+  });
+
+  it("uma vaga só fica no singular", async () => {
+    const id = await createEvent(organizer, {
+      nome: "Última vaga",
+      lotacao: "1",
+    });
+    const html = await (await app.request("/")).text();
+    expect(html.split(`id="${id}"`)[1]?.split("</article>")[0]).toContain(
+      "1 vaga disponível"
+    );
+  });
+});
