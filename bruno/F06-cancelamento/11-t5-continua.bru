@@ -1,0 +1,24 @@
+meta {
+  name: passo 14 - T5 continua cancelado depois do gateway
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/partner/tickets/{{f06_t5}}
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+script:pre-request {
+  // Passa do atraso do cartão lento (até 3,9 s nos testes).
+  await bru.sleep(4500);
+}
+
+tests {
+  test("cancelled", function () {
+    expect(res.body.status).to.equal("cancelled");
+  });
+}

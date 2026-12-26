@@ -1,0 +1,20 @@
+meta {
+  name: passo 13 - T5 cancelado
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/partner/tickets/{{f06_t5}}
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+
+tests {
+  test("cancelled", function () {
+    expect(res.body.status).to.equal("cancelled");
+  });
+}

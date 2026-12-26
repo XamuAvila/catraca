@@ -1,0 +1,26 @@
+meta {
+  name: passo 12 - cancelar E3 antes da resposta lenta
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/organizador/eventos/{{f06_e3}}/cancelar
+}
+
+headers {
+  Origin: {{baseUrl}}
+  Content-Type: application/x-www-form-urlencoded
+}
+
+script:pre-request {
+  req.setMaxRedirects(0);
+  // T6 (rápido) confirma em até 0,45 s com os atrasos de teste.
+  await bru.sleep(1000);
+}
+
+tests {
+  test("cancelado", function () {
+    expect(res.status).to.equal(303);
+  });
+}

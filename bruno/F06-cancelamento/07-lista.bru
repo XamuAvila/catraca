@@ -1,0 +1,20 @@
+meta {
+  name: passo 13 - E3 sai da listagem
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/partner/events
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+tests {
+  test("E3 não aparece", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.map((event) => event.id)).to.not.include(bru.getVar("f06_e3"));
+  });
+}

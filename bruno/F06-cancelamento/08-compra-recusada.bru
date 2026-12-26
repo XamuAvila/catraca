@@ -1,0 +1,28 @@
+meta {
+  name: passo 13 - compra de E3 responde 404
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/partner/events/{{f06_e3}}/purchases
+  body: json
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+body:json {
+  {
+    "buyerEmail": "f06@example.com",
+    "cardNumber": "4000000000000001"
+  }
+}
+
+tests {
+  test("event_not_available", function () {
+    expect(res.status).to.equal(404);
+    expect(res.body.error).to.equal("event_not_available");
+  });
+}

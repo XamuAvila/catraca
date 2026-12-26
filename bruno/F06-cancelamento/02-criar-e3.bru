@@ -1,0 +1,38 @@
+meta {
+  name: setup - criar E3
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/organizador/eventos
+  body: formUrlEncoded
+}
+
+headers {
+  Origin: {{baseUrl}}
+}
+
+body:form-urlencoded {
+  nome: Evento f06_e3
+  inicio: {{f06_inicio}}
+  local: Porão do Zé
+  lotacao: 5
+  preco: 50,00
+}
+
+script:pre-request {
+  req.setMaxRedirects(0);
+  const inOneMonth = new Date(Date.now() + 30 * 86400000);
+  bru.setVar("f06_inicio", inOneMonth.toISOString().slice(0, 16));
+}
+
+script:post-response {
+  bru.setVar("f06_e3", String(res.headers.location).split("/").pop());
+}
+
+tests {
+  test("evento criado", function () {
+    expect(res.status).to.equal(303);
+  });
+}

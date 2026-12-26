@@ -1,0 +1,32 @@
+meta {
+  name: passo 12 - compra rápida (T6)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/partner/events/{{f06_e3}}/purchases
+  body: json
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+body:json {
+  {
+    "buyerEmail": "f06@example.com",
+    "cardNumber": "4000000000000001"
+  }
+}
+
+script:post-response {
+  bru.setVar("f06_t6", res.body.ticketId);
+}
+
+tests {
+  test("202 pendente", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.status).to.equal("pending");
+  });
+}

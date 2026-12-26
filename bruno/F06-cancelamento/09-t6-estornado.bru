@@ -1,0 +1,20 @@
+meta {
+  name: passo 13 - T6 estornado
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/partner/tickets/{{f06_t6}}
+}
+
+headers {
+  X-Api-Key: {{partnerKey}}
+}
+
+
+tests {
+  test("refunded", function () {
+    expect(res.body.status).to.equal("refunded");
+  });
+}

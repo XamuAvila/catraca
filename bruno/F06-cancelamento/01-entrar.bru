@@ -1,0 +1,29 @@
+meta {
+  name: setup - organizador entra
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/entrar
+  body: formUrlEncoded
+}
+
+headers {
+  Origin: {{baseUrl}}
+}
+
+body:form-urlencoded {
+  email: org.a@catraca.test
+  senha: senha-org-a1
+}
+
+script:pre-request {
+  req.setMaxRedirects(0);
+}
+
+tests {
+  test("organizador A entra", function () {
+    expect(res.status).to.equal(303);
+  });
+}
