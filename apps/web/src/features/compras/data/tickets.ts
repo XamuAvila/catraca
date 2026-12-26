@@ -69,7 +69,7 @@ export async function findTicket(sql: Queryable, id: string) {
 export function listByUser(sql: Queryable, userId: string) {
   return sql<Ticket[]>`
     select ${columns(sql)} from tickets where user_id = ${userId}
-    order by gateway_reply_at desc, id`;
+    order by created_at desc, id`;
 }
 
 export async function lockTicketByCode(sql: Queryable, code: string) {

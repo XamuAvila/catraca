@@ -19,7 +19,7 @@ export const purchaseArea = (
   if (available <= 0) {
     return html`<p><strong>Ingressos esgotados</strong></p>`;
   }
-  const seats = html`<p>${available} vagas disponíveis</p>`;
+  const seats = html`<p>${available === 1 ? "1 vaga disponível" : `${available} vagas disponíveis`}</p>`;
   if (!viewer) {
     return html`${seats}<p><a href="/entrar">Entre para comprar</a></p>`;
   }
