@@ -1,0 +1,35 @@
+{
+  "name": "catraca",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "bruno": "node scripts/bruno.ts",
+    "check": "npm run typecheck && npm run lint && npm run check:lint-rules && npm run knip && npm run check:docs && npm test && npm run bruno",
+    "check:docs": "node scripts/check-docs.ts",
+    "check:lint-rules": "node scripts/check-lint-rules.ts",
+    "down": "docker compose down --remove-orphans",
+    "format": "biome check --write .",
+    "gates": "./scripts/gates.sh",
+    "knip": "knip",
+    "lint": "biome ci --error-on-warnings .",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "up": "docker compose up -d --build --wait"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^24.19.5",
+    "@usebruno/cli": "^4.4.0",
+    "knip": "^6.58.0",
+    "postgres": "^4.4.0",
+    "typescript": "^7.1.2",
+    "ultracite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -1,0 +1,11 @@
+language js
+
+// De fora, uma feature só é usada pelo que provê (index.ts).
+JsModuleSource() as $source where {
+  $filename <: r".*/src/.*",
+  $source <: or {
+    r".(?:\.\./)+[a-z-]+/(?:http|domain|data)/.*",
+    r".*features/[a-z-]+/(?:http|domain|data)/.*"
+  },
+  register_diagnostic(span=$source, message="arquitetura: importe outra feature só pelo index.ts dela.", severity="error")
+}

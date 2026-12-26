@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["ultracite/biome/core"],
+  "files": { "includes": ["!!**/.revisao", "!bruno", "!**/*.md"] },
+  "linter": {
+    "rules": {
+      // Migrações, espera de serviço e rodadas de teste são sequenciais de propósito.
+      "performance": { "noAwaitInLoops": "off", "useTopLevelRegex": "off" },
+      // Estilo sem efeito em defeito: grupos de captura posicionais bastam aqui.
+      "style": { "useNamedCaptureGroup": "off" }
+    }
+  },
+  "plugins": [
+    "./lint/grit/http-sem-banco.grit",
+    "./lint/grit/fronteira-de-feature.grit"
+  ]
+}
