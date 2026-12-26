@@ -4,8 +4,8 @@ import { csrf } from "hono/csrf";
 import { secureHeaders } from "hono/secure-headers";
 import type { AppEnv } from "./features/contas/index.ts";
 import { accountRoutes, sessionMiddleware } from "./features/contas/index.ts";
+import { eventRoutes } from "./features/eventos/index.ts";
 import type { Db } from "./shared/db/types.ts";
-import { page } from "./shared/html/layout.ts";
 
 export function createApp({ sql }: { sql: Db }) {
   const app = new Hono();
@@ -15,7 +15,14 @@ export function createApp({ sql }: { sql: Db }) {
   const web = new Hono<AppEnv>();
   web.use(csrf(), sessionMiddleware(sql));
   web.route("/", accountRoutes(sql));
-  web.get("/", (c) => c.html(page("Vitrine", c.var.user, "")));
+  web.route(
+    "/",
+    eventRoutes(sql, {
+      occupiedSeats: async () => 0,
+      purchaseSlot: async () => "",
+      panels: [],
+    })
+  );
   app.route("/", web);
   return app;
 }
