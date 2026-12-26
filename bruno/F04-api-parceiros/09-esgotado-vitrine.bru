@@ -1,0 +1,16 @@
+meta {
+  name: passo 7 - vitrine esgotada
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/
+}
+
+tests {
+  test("vitrine mostra Ingressos esgotados em E1", function () {
+    const article = res.body.split(`id="${bru.getVar("f04_e1")}"`)[1].split("</article>")[0];
+    expect(article).to.include("Ingressos esgotados");
+  });
+}
