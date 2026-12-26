@@ -22,4 +22,5 @@ A compra roda numa transação: `SELECT … FROM events WHERE id=$1 FOR UPDATE` 
 `POST /eventos/:id/comprar` (campo `cartao`), `GET /meus-ingressos`.
 
 ## Provê
-`buyTicket`, `findTicket`, `occupiedSeats`, `settleDueTickets`, `purchaseSlot`.
+A tabela `tickets` é só de F03; as outras features passam por:
+`buyTicket`, `findTicket`, `occupiedSeats`, `settleDueTickets`, `purchaseSlot` (vitrine), `ticketStats` (painel de F05), `lockTicketByCode` e `markCheckedIn` (check-in de F05), `voidEventTickets` (cancelamento de F06).
